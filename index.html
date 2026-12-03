@@ -67,12 +67,20 @@
       }, function (p) {
         document.getElementById("fill").style.width = (p * 100) + "%";
         document.getElementById("pct").textContent = "불러오는 중… " + Math.round(p * 100) + "%";
-      }).then(function () {
+      }).then(function (inst) {
+        unity = inst;
         document.getElementById("loading").classList.add("hidden");
         document.getElementById("start").classList.remove("hidden");
       }).catch(function (message) { document.getElementById("pct").textContent = "실행할 수 없습니다: " + message; });
+      // the intro waits until 시작 is pressed and, on a phone, it is held sideways (it played on under the card before, 2026-12-03 사용자)
+      var unity = null;
+      function begin() {
+        if (mobile && window.innerHeight > window.innerWidth) { setTimeout(begin, 250); return; }
+        if (unity) unity.SendMessage("JoseonCinematic", "WebStart");
+      }
       document.getElementById("go").onclick = function () {
         document.getElementById("start").classList.add("hidden");
+        setTimeout(begin, mobile ? 600 : 0);
         canvas.focus();
         if (mobile && document.documentElement.requestFullscreen)
           document.documentElement.requestFullscreen().then(function () { if (screen.orientation && screen.orientation.lock) screen.orientation.lock("landscape").catch(function () {}); }).catch(function () {});
