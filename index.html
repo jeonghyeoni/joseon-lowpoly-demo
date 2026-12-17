@@ -15,6 +15,7 @@
       #bar { height: 6px; background: #3a2f27; border-radius: 3px; overflow: hidden; margin: 0 auto 10px; max-width: 320px; }
       #fill { height: 100%; width: 0; background: #c8553d; transition: width .2s; }
       #pct { font-size: 14px; opacity: .7; }
+      #toolbar-tip { margin: 0 auto 22px; font-size: 16px; line-height: 1.8; } #toolbar-tip b { color: #e0a96d; font-weight: normal; }
       table { margin: 0 auto 20px; border-collapse: collapse; font-size: 15px; line-height: 1.7; }
       td { padding: 0 10px; text-align: left; vertical-align: top; } td:first-child { color: #e0a96d; white-space: nowrap; text-align: right; }
       button { font: inherit; font-size: 18px; color: #15110e; background: #f3ead6; border: 0; border-radius: 6px; padding: 10px 36px; cursor: pointer; }
@@ -42,23 +43,12 @@
     <div id="loading" class="layer"><div class="card">
       <h1>조선 산책</h1>
       <div id="bar"><div id="fill"></div></div><div id="pct">불러오는 중…</div>
+      <p class="note">더 나은 게임을 위해 플레이 화면이 기록됩니다.</p>
     </div></div>
     <div id="start" class="layer hidden"><div class="card">
       <h1>조선 산책</h1>
-      <table id="keys-pc">
-        <tr><td>이동</td><td>W A S D · Shift 달리기 · Space 점프</td></tr>
-        <tr><td>시점</td><td>마우스 (클릭하면 잠김, Esc 풀기) · V 1인칭</td></tr>
-        <tr><td>상호작용</td><td>F · 책장에서는 방향키, Esc 닫기</td></tr>
-        <tr><td>지도</td><td>Tab 쪽지 지도 · M 미니맵 크게</td></tr>
-      </table>
-      <table id="keys-mobile" class="hidden">
-        <tr><td>이동</td><td>왼쪽을 엄지로 밀기 · 끝까지 밀면 달리기</td></tr>
-        <tr><td>시점</td><td>오른쪽을 끌기 · 시점 버튼 1인칭</td></tr>
-        <tr><td>상호작용</td><td>F 버튼 · 책장에서는 왼쪽 엄지로 고르기</td></tr>
-        <tr><td>지도</td><td>지도 버튼 · 미니맵 버튼</td></tr>
-      </table>
+      <p id="toolbar-tip">화면을 크게 보려면 도구 막대를 숨겨 주세요.<br>주소창의 <b>aA(가가)</b> 버튼을 누르고<br><b>도구 막대 가리기</b>를 선택하면 됩니다.</p>
       <button id="go">시작</button>
-      <p class="note">더 나은 게임을 위해 플레이 화면이 기록됩니다.</p>
     </div></div>
     <div id="rotate" class="layer">휴대폰을 가로로 돌려 주세요</div>
     <script src="Build/Web.loader.js"></script>
@@ -67,7 +57,7 @@
       // an iPad's Safari says "Macintosh": tell the game to show the touch controls (it reads the address)
       if (mobile && !/iPhone|iPad|iPod|Android/i.test(navigator.userAgent) && !/touch=1/.test(location.search))
         history.replaceState(null, "", location.pathname + (location.search ? location.search + "&" : "?") + "touch=1" + location.hash);
-      if (mobile) { document.body.classList.add("mobile"); document.getElementById("keys-pc").classList.add("hidden"); document.getElementById("keys-mobile").classList.remove("hidden"); }
+      if (mobile) { document.body.classList.add("mobile"); }
       var canvas = document.querySelector("#unity-canvas");
       createUnityInstance(canvas, {
         arguments: [],
@@ -85,7 +75,8 @@
       }).then(function (inst) {
         unity = inst;
         document.getElementById("loading").classList.add("hidden");
-        document.getElementById("start").classList.remove("hidden");
+        if (mobile) document.getElementById("start").classList.remove("hidden");   // PC goes straight to the title screen
+        else { canvas.focus(); begin(); }
       }).catch(function (message) { document.getElementById("pct").textContent = "실행할 수 없습니다: " + message; });
       // the intro waits until 시작 is pressed and, on a phone, it is held sideways (it played on under the card before, 2026-12-03 사용자)
       var unity = null;
